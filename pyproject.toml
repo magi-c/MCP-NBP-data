@@ -1,7 +1,7 @@
 [project]
 name = "mcp-nbp-data"
 version = "0.1.0"
-description = "Add your description here"
+description = "Model Context Protocol server for National Bank of Poland exchange rates and gold prices"
 readme = "README.md"
 authors = [
     { name = "Malgorzata Chrzeszczyk", email = "" }
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-mcp-nbp = "mcp_nbp_data:main"
+mcp-nbp-data = "mcp_nbp_data.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
