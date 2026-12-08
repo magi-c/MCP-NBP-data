@@ -34,7 +34,14 @@ def _check_range(start: str, end: str, max_days: int) -> None:
 
 
 # ---------- TOOLS: actions the model can call ----------
-
+@mcp.tool()
+async def exchange_rate(code: CurrencyCode, date: Date | None = None) -> dict:
+    """Mid exchange rate of a currency in PLN (NBP table A). Without a date, returns the latest rate."""
+    try:
+        return await nbp.rate(code.upper(), date)
+    except NBPError as e:
+        raise ToolError(str(e))
+    
 @mcp.tool()
 async def rate_history(code: CurrencyCode, start: Date, end: Date) -> dict:
     """Exchange rates of a currency over a period (max 93 days) with statistics."""
