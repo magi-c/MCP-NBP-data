@@ -19,7 +19,7 @@ CurrencyCode = Annotated[
     str,
     Field(pattern=r"^[A-Za-z]{3}$", description="ISO 4217 code, e.g. EUR, USD, CHF"),
 ]
-Date = Annotated[str, Field(description="Date in YYYY-MM-DD format")]
+Date = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="Date in YYYY-MM-DD format")]
 
 
 def _check_range(start: str, end: str, max_days: int) -> None:
