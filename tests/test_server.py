@@ -1,6 +1,5 @@
 """Server tests: a mocked NBP API + an in-memory MCP client."""
 
-from asyncio import tools
 import json
 
 import httpx2 as httpx
