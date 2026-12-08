@@ -17,3 +17,36 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv sync
       - run: uv run pytest -v
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t mcp-nbp-data .
+
+      - name: Start container
+        run: docker run -d --name mcp -p 8000:8000 mcp-nbp-data
+
+      - name: Smoke test (MCP initialize over HTTP)
+        run: |
+          for i in $(seq 1 15); do
+            response=$(curl -s -X POST http://127.0.0.1:8000/mcp \
+              -H "Content-Type: application/json" \
+              -H "Accept: application/json, text/event-stream" \
+              -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' || true)
+            if echo "$response" | grep -q '"name":"nbp-data"'; then
+              echo "Server is up:"
+              echo "$response"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not respond in time"
+          exit 1
+
+      - name: Container logs
+        if: always()
+        run: docker logs mcp
